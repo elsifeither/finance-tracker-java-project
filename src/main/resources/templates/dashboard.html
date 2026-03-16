@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Dashboard</title>
+  <link rel="stylesheet" th:href="@{/css/global.css}"/>
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">
+      <div class="navbar-brand-icon">
+        <svg viewBox="0 0 24 24">
+          <line x1="12" y1="1" x2="12" y2="23"/>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+      <span class="navbar-brand-name">FinTrack</span>
+    </a>
+
+    <div class="navbar-nav">
+      <a th:href="@{/dashboard}"    class="nav-link active">Dashboard</a>
+      <a th:href="@{/transactions}" class="nav-link">Transactions</a>
+      <a th:href="@{/export}"       class="nav-link">Export</a>
+    </div>
+
+    <div class="navbar-user">
+      <div class="navbar-avatar"
+           th:text="${#strings.substring(currentUser.firstName,0,1) + #strings.substring(currentUser.lastName,0,1)}">JD</div>
+      <span class="navbar-username" th:text="${currentUser.firstName + ' ' + currentUser.lastName}">John Doe</span>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn-signout">Sign out</button>
+      </form>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- ── BALANCE ── -->
+    <div class="balance-section">
+      <div class="balance-label">Current Balance</div>
+      <div class="balance-amount"
+           th:text="${'$' + #numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+      <div class="balance-meta">
+        <span>
+          <span class="income-dot"></span>
+          <span th:text="${'$' + #numbers.formatDecimal(totalIncome, 1, 'COMMA', 2, 'POINT')}">$0.00</span> in
+        </span>
+        <span>
+          <span class="expense-dot"></span>
+          <span th:text="${'$' + #numbers.formatDecimal(totalExpenses, 1, 'COMMA', 2, 'POINT')}">$0.00</span> out
+        </span>
+      </div>
+    </div>
+
+    <!-- ── THIS MONTH ── -->
+    <div class="month-bar-wrap">
+      <div class="month-bar-header">
+        <h3 th:text="${'Spent in ' + currentMonth}">Spent this month</h3>
+        <span th:text="${'$' + #numbers.formatDecimal(totalExpenses, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" th:style="'width:' + ${spentPercent} + '%'"></div>
+      </div>
+      <div class="month-bar-footer">
+        <span th:text="${'$' + #numbers.formatDecimal(totalIncome, 1, 'COMMA', 2, 'POINT') + ' income'}">$0.00 income</span>
+        <span th:text="${'$' + #numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT') + ' left'}">$0.00 left</span>
+      </div>
+    </div>
+
+    <!-- ── TODAY'S TRANSACTIONS ── -->
+    <div class="section-header">
+      <h3 th:text="${'Today, ' + today}">Today</h3>
+      <a th:href="@{/transactions}">All transactions →</a>
+    </div>
+
+    <div class="tx-list" th:if="${not #lists.isEmpty(todayTransactions)}">
+      <div class="tx-item" th:each="tx : ${todayTransactions}">
+        <div class="tx-icon"
+             th:style="${tx.type.name() == 'INCOME'} ? 'background:#EAF7EE' : 'background:#FDE8E8'"
+             th:text="${tx.type.name() == 'INCOME'} ? '💰' : '💸'">
+        </div>
+        <div class="tx-info">
+          <div class="tx-title" th:text="${tx.category}">Category</div>
+          <div class="tx-meta" th:text="${tx.date}">Date</div>
+        </div>
+        <div th:class="${'tx-amount ' + (tx.type.name() == 'INCOME' ? 'income' : 'expense')}"
+             th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + '$' + #numbers.formatDecimal(tx.amount, 1, 'COMMA', 2, 'POINT')}">
+          $0.00
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(todayTransactions)}">
+      No transactions today yet. <a th:href="@{/transactions}">Add one</a>
+    </div>
+
+  </div>
+
+</body>
+</html>

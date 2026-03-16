@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Sign In</title>
+  <link rel="stylesheet" th:href="@{/css/global.css}"/>
+  <link rel="stylesheet" th:href="@{/css/auth.css}"/>
+</head>
+<body>
+
+<div class="auth-page">
+
+  <a th:href="@{/login}" class="auth-brand">
+    <div class="auth-brand-icon">
+      <svg viewBox="0 0 24 24">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </div>
+    <span class="auth-brand-name">FinTrack</span>
+  </a>
+
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <h1>Welcome back</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    <div class="alert alert-danger" th:if="${param.error}">
+      Incorrect email or password.
+    </div>
+    <div class="alert alert-success" th:if="${param.registered}">
+      Account created! You can now sign in.
+    </div>
+    <div class="alert alert-success" th:if="${param.logout}">
+      You have been signed out.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+      <div class="field">
+        <label for="username">Email</label>
+        <input id="username" name="username" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+
+      <button class="btn-primary" type="submit">Sign In</button>
+
+    </form>
+
+  </div>
+
+  <p class="auth-footer">
+    Don't have an account? <a th:href="@{/register}">Create one</a>
+  </p>
+
+</div>
+
+</body>
+</html>
